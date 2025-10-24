@@ -1,0 +1,101 @@
+const powerBtn=document.getElementById("powerBtn");
+const powerScreen=document.getElementById("powerScreen");
+const monitor=document.getElementById("monitor");
+const ctxE=document.getElementById("ecg").getContext("2d");
+const ctxP=document.getElementById("pleth").getContext("2d");
+const readout={hr:document.getElementById("hr"),spo2:document.getElementById("spo2"),
+bp:document.getElementById("bp"),etco2:document.getElementById("etco2")};
+const beep=document.getElementById("beep"),alarm=document.getElementById("alarm"),
+charge=document.getElementById("charge"),shock=document.getElementById("shock");
+
+let rhythm="nsr",t=0,charged=false,running=false;
+let hr=80,spo2=98,bpSys=120,bpDia=75,etco2=36;
+
+// generate tones via WebAudio
+function tone(freq,dur,gain){
+ const a=new AudioContext(),o=a.createOscillator(),g1=a.createGain();
+ o.connect(g1);g1.connect(a.destination);
+ o.frequency.value=freq;g1.gain.value=gain||0.1;o.start();
+ setTimeout(()=>{o.stop();a.close();},dur);
+}
+function makeBeep(){tone(880,80,0.1);}
+function makeAlarm(){tone(440,400,0.15);}
+function makeCharge(){tone(200,600,0.1);setTimeout(()=>tone(400,600,0.1),600);}
+function makeShock(){tone(100,150,0.3);}
+
+function drawWave(ctx,fn,col,amp){
+ const w=ctx.canvas.width=window.innerWidth;
+ const h=ctx.canvas.height=window.innerHeight*(ctx===ctxE?0.3:0.15);
+ ctx.fillStyle="#000";ctx.fillRect(0,0,w,h);
+ ctx.strokeStyle=col;ctx.beginPath();
+ for(let x=0;x<w;x++){
+   const y=h/2-amp*fn(t+x*0.01);
+   ctx.lineTo(x,y);
+ }ctx.stroke();
+}
+
+function waveECG(){
+ switch(rhythm){
+  case"vf":return()=>Math.random()*2-1;
+  case"vt":return t=>Math.sin(t*8)*1.5;
+  case"pea":return t=>0.3*Math.sin(t*2);
+  case"asystole":return()=>0;
+  default:return t=>((t%6<0.2)?2:Math.sin(t*3));
+ }
+}
+function wavePleth(){return t=>Math.sin(t*4)>0?Math.sin(t*4):0;}
+
+function updateVals(){
+ hr+=(Math.random()-0.5)*2;spo2+=(Math.random()-0.5)*0.3;
+ bpSys+=(Math.random()-0.5)*1;bpDia+=(Math.random()-0.5)*1;etco2+=(Math.random()-0.5)*0.5;
+ readout.hr.textContent=Math.round(hr);
+ readout.spo2.textContent=Math.round(spo2);
+ readout.bp.textContent=`${Math.round(bpSys)}/${Math.round(bpDia)} (${Math.round((bpSys+2*bpDia)/3)})`;
+ readout.etco2.textContent=Math.round(etco2);
+}
+
+function animate(){
+ if(!running)return;
+ drawWave(ctxE,waveECG(),"#0f0",30);
+ drawWave(ctxP,wavePleth(),"#f00",20);
+ updateVals();
+ if(rhythm==="nsr"&&t%1<0.02)makeBeep();
+ t+=0.05;requestAnimationFrame(animate);
+}
+
+powerBtn.onclick=()=>{
+ powerScreen.classList.add("hidden");monitor.classList.remove("hidden");
+ running=true;animate();
+};
+
+document.getElementById("rhythmSelect").onchange=e=>{
+ rhythm=e.target.value;
+ log(`Rhythm -> ${rhythm}`);
+ if(rhythm!=="nsr"){makeAlarm();}
+};
+
+const chargeBtn=document.getElementById("chargeBtn");
+const shockBtn=document.getElementById("shockBtn");
+const chargeBar=document.getElementById("chargeBar");
+
+chargeBtn.onclick=()=>{
+ log("Charging...");
+ makeCharge();let v=0;chargeBar.value=0;
+ const int=setInterval(()=>{v+=5;chargeBar.value=v;
+  if(v>=100){clearInterval(int);charged=true;shockBtn.disabled=false;log("Charged 150 J");}
+ },150);
+};
+shockBtn.onclick=()=>{
+ if(!charged)return;makeShock();log("Shock delivered");charged=false;shockBtn.disabled=true;chargeBar.value=0;
+};
+
+document.getElementById("silenceBtn").onclick=()=>{
+ alarm.pause();log("Alarm silenced");
+};
+
+function log(msg){
+ const div=document.getElementById("log");
+ const line=document.createElement("div");
+ line.textContent=new Date().toLocaleTimeString()+" – "+msg;
+ div.prepend(line);
+}

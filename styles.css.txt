@@ -1,0 +1,21 @@
+body{margin:0;background:#000;color:#0f0;font-family:Arial,Helvetica,sans-serif;overflow:hidden;}
+.hidden{display:none;}
+#powerScreen{display:flex;justify-content:center;align-items:center;height:100vh;}
+#powerBtn{font-size:2em;padding:1em 2em;background:#333;color:#fff;border:2px solid #777;border-radius:10px;}
+
+#monitor{width:100vw;height:100vh;position:relative;}
+canvas{display:block;width:100%;height:30vh;background:#000;}
+#pleth{height:15vh;}
+
+#readouts{position:absolute;top:2%;left:2%;display:flex;gap:2rem;}
+.param span{font-size:2em;}
+.hr span{color:#0f0;}
+.spo2 span{color:#0cf;}
+.bp span{color:#ff0;}
+.etco2 span{color:#f80;}
+
+#alerts{position:absolute;bottom:25%;width:100%;text-align:center;font-size:2em;color:red;}
+#controls{position:absolute;bottom:5%;width:100%;text-align:center;}
+#controls button,select{margin:0.3em;padding:0.4em 0.8em;background:#333;color:#fff;border:1px solid #777;border-radius:5px;}
+progress{width:150px;height:20px;accent-color:yellow;}
+#log{position:absolute;right:1%;top:55%;width:25%;height:40%;overflow-y:auto;font-size:0.9em;color:#0f0;border-left:1px solid #030;padding-left:0.5em;}

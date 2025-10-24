@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>LIFEPAK 15 TRAINER</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="powerScreen">
+    <button id="powerBtn">POWER ON</button>
+  </div>
+
+  <div id="monitor" class="hidden">
+    <canvas id="ecg"></canvas>
+    <canvas id="pleth"></canvas>
+
+    <div id="readouts">
+      <div class="param hr">HR<br><span id="hr">--</span></div>
+      <div class="param spo2">SpO₂<br><span id="spo2">--</span></div>
+      <div class="param bp">NIBP<br><span id="bp">--</span></div>
+      <div class="param etco2">EtCO₂<br><span id="etco2">--</span></div>
+    </div>
+
+    <div id="alerts"><span id="alarmText">—</span></div>
+
+    <div id="controls">
+      <select id="rhythmSelect">
+        <option value="nsr">Normal Sinus</option>
+        <option value="vf">V Fib</option>
+        <option value="vt">V Tach</option>
+        <option value="pea">PEA</option>
+        <option value="asystole">Asystole</option>
+      </select>
+      <label><input type="checkbox" id="syncMode"> Sync</label>
+      <button id="chargeBtn">Charge 150 J</button>
+      <progress id="chargeBar" value="0" max="100"></progress>
+      <button id="shockBtn" disabled>Shock</button>
+      <button id="silenceBtn">Silence</button>
+    </div>
+
+    <div id="log"></div>
+  </div>
+
+  <!-- audio -->
+  <audio id="beep" preload="auto"></audio>
+  <audio id="alarm" preload="auto"></audio>
+  <audio id="charge" preload="auto"></audio>
+  <audio id="shock" preload="auto"></audio>
+
+  <script src="app.js"></script>
+</body>
+</html>
